@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Builder</title>
+   
+    <style>
+         /* NextHire AI welcome animation */
+
+.hero {
+    animation: heroReveal 0.9s ease-out;
+}
+
+@keyframes heroReveal {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero a:hover {
+    transform: scale(1.06);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #EAF3FF;
+            color: #123B72;
+        }
+
+        nav {
+            background: #FFFFFF;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(18,59,114,0.10);
+        }
+
+        nav h2 {
+            color: #123B72;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #123B72;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #4C8C82;
+        }
+
+        .hero {
+            background: #123B72;
+            color: #FFFFFF;
+            text-align: center;
+            padding: 90px 20px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .hero button {
+            background: #DDF8EF;
+            color: #123B72;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hero button:hover {
+            background: #FFFFFF;
+        }
+
+        .features {
+            padding: 60px 8%;
+            text-align: center;
+        }
+
+        .features h2 {
+            font-size: 30px;
+            margin-bottom: 35px;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            width: 300px;
+            padding: 35px 25px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(18,59,114,0.10);
+            border: 1px solid #DDF8EF;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .card .emoji {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #123B72;
+        }
+
+        .card p {
+            color: #52677F;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card a {
+            display: inline-block;
+            text-decoration: none;
+            background: #123B72;
+            color: #FFFFFF;
+            padding: 12px 22px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            background: #4C8C82;
+        }
+
+        .chat-card {
+            background: #DDF8EF;
+        }
+
+        .chat-card a {
+            background: #123B72;
+        }
+
+        .about {
+            background: #FFFFFF;
+            text-align: center;
+            padding: 55px 15%;
+        }
+
+        .about h2 {
+            margin-bottom: 20px;
+            color: #123B72;
+        }
+
+        .about p {
+            line-height: 1.8;
+            color: #52677F;
+        }
+
+        footer {
+            background: #123B72;
+            color: #FFFFFF;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 8px;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+        }
+/* Smooth hover animations */
+
+a, button {
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    color: #4C8C82;
+    transform: translateY(-3px);
+}
+
+button:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 20px rgba(18, 59, 114, 0.20);
+}
+
+/* Smooth page appearance */
+body {
+    animation: fadeIn 0.7s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* NextHire AI feature card animations */
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 12px 25px rgba(18, 59, 114, 0.18);
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h2>✨ NextHire AI</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/build">Build Resume</a>
+        <a href="/analyze">Analyse Resume</a>
+        <a href="/optimize">Resume Optimizer</a>
+        <a href="/chat">Career Assistant</a>
+    </div>
+</nav>
+
+<section class="hero">
+
+    <h1>welcome to NextHire AI </h1>
+
+    <p>
+        your career. your potential. your NEXTHIRE
+        <br>
+        Take the next step towards your dream career!
+    </p>
+
+    <a href="/build">
+        <button>Get Started 🚀</button>
+    </a>
+
+</section>
+
+<section class="features">
+
+    <h2>Explore Our Features</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="emoji">📄</div>
+            <h3>Resume Builder</h3>
+            <p>Create a professional resume using your personal details, education, skills and experience.</p>
+            <a href="/build">Build Resume</a>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🔍</div>
+            <h3>Resume Analyser</h3>
+            <p>Analyse your uploaded resume and discover the skills mentioned in it.</p>
+            <a href="/analyze">Analyse Resume</a>
+        </div>
+
+        <div class="card chat-card">
+            <div class="emoji">🤖</div>
+            <h3>AI Career Assistant</h3>
+            <p>Get career guidance, interview preparation and resume improvement assistance.</p>
+            <a href="/chat">Chat Assistant</a>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="about">
+
+    <h2>About Our Project</h2>
+
+    <p>
+        AI Resume Builder & Analyser is a project designed
+        to help students and job seekers create professional
+        resumes, analyse their skills and improve their career
+        opportunities through AI-powered assistance.
+    </p>
+
+</section>
+
+<footer>
+    <p>© 2026 AI Resume Builder & Analyser | College Mini Project</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Intelligence Report</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #EAF3FF;
+            color: #123B72;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(18,59,114,0.06);
+        }
+
+        nav h2 {
+            color: #123B72;
+            font-size: 21px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #4C8C82;
+            font-weight: 700;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #123B72, #245C91, #4C8C82);
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 14px;
+        }
+
+        .hero p {
+            color: #E0F5F0;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(18,59,114,0.07);
+        }
+
+        .card h2 {
+            color: #123B72;
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .ai-card {
+            border-top: 5px solid #4C8C82;
+        }
+
+        .ai-label {
+            display: inline-block;
+            background: #E3F4EF;
+            color: #35786C;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .ai-analysis {
+            background: #F2F8F7;
+            border: 1px solid #D5EAE4;
+            border-radius: 12px;
+            padding: 22px;
+            color: #294B52;
+            line-height: 1.9;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .skill {
+            background: #E3F4EF;
+            color: #35786C;
+            padding: 10px 17px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .empty {
+            color: #718096;
+            line-height: 1.7;
+        }
+
+        .resume-text {
+            background: #F5F8FD;
+            border: 1px solid #DFE9F5;
+            padding: 20px;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+            font-size: 14px;
+            color: #46566B;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .button {
+            display: inline-block;
+            text-decoration: none;
+            background: #123B72;
+            color: white;
+            padding: 14px 23px;
+            border-radius: 10px;
+            font-weight: 700;
+            margin: 8px 8px 8px 0;
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            background: #4C8C82;
+            transform: translateY(-2px);
+        }
+
+        .secondary {
+            background: #4C8C82;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            nav {
+                padding: 18px;
+            }
+
+            nav h2 {
+                font-size: 17px;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>✨ AI Resume Pro</h2>
+    <a href="/">← Home</a>
+</nav>
+
+<section class="hero">
+    <h1>📊 Resume Intelligence Report</h1>
+    <p>Your resume has been analysed. Explore your strengths and opportunities for improvement.</p>
+</section>
+
+<div class="container">
+
+    <!-- AI Analysis -->
+    <div class="card ai-card">
+
+        <span class="ai-label">✦ POWERED BY GEMINI AI</span>
+
+        <h2>🤖 AI Resume Analysis</h2>
+
+        {% if ai_analysis %}
+
+            <div class="ai-analysis">{{ ai_analysis }}</div>
+
+        {% else %}
+
+            <p class="empty">
+                AI analysis is currently unavailable.
+                Please try analysing your resume again.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Detected Skills -->
+    <div class="card">
+
+        <h2>💡 Detected Technical Skills</h2>
+
+        {% if found_skills %}
+
+            <div class="skills">
+                {% for skill in found_skills %}
+                    <span class="skill">{{ skill }}</span>
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No matching skills were detected from our current skill list.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Extracted Resume -->
+    <div class="card">
+
+        <h2>📄 Extracted Resume Content</h2>
+
+        <div class="resume-text">{{ resume_text }}</div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="card">
+
+        <h2>🚀 What's Next?</h2>
+
+        <p class="empty">
+            Use the feedback above to improve your resume,
+            strengthen your technical profile and prepare for job opportunities.
+        </p>
+
+        <a href="/analyze" class="button">
+            Analyse Another Resume
+        </a>
+
+        <a href="/build" class="button secondary">
+            Build My Resume
+        </a>
+
+        <a href="/chat" class="button">
+            Ask AI Career Assistant
+        </a>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 AI Resume Builder & Analyser | College Mini Project
+</footer>
+
+</body>
+</html>

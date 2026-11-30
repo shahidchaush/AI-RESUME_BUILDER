@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Professional Resume</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e9edf3;
+            padding: 30px;
+        }
+
+        .resume {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 10px #bbb;
+        }
+
+        header {
+            background: #243b64;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #243b64;
+            border-bottom: 2px solid #243b64;
+            padding-bottom: 6px;
+        }
+
+        p {
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .download {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 25px;
+            background: #2457a7;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .resume {
+                box-shadow: none;
+            }
+
+            .download {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="resume">
+
+    <header>
+        <h1>{{ name }}</h1>
+        <p>{{ email }} | {{ phone }}</p>
+    </header>
+
+    <h2>CAREER OBJECTIVE</h2>
+    <p>{{ objective }}</p>
+
+    <h2>EDUCATION</h2>
+    <p>{{ education }}</p>
+    <p>{{ college }}</p>
+    <p>{{ graduation }}</p>
+
+    <h2>SKILLS</h2>
+    <p>{{ skills }}</p>
+
+    <h2>WORK EXPERIENCE</h2>
+    <p>{{ experience }}</p>
+
+    <h2>PROJECTS</h2>
+    <p>{{ projects }}</p>
+
+    <h2>CERTIFICATIONS</h2>
+    <p>{{ certifications }}</p>
+
+</div>
+
+<button class="download" onclick="window.print()">
+    Download Resume as PDF
+</button>
+
+</body>
+</html>

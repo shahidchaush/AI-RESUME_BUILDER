@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Optimizer</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #EAF3FF;
+            color: #123B72;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #58718F;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(18, 59, 114, 0.08);
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin: 18px 0 9px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #C9D9ED;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #4C8C82;
+        }
+
+        textarea {
+            min-height: 220px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #123B72;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4C8C82;
+        }
+
+        .result {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: #263D59;
+            overflow-wrap: anywhere;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            color: #4C8C82;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1>✨ AI Resume Optimizer</h1>
+            <p>Improve your resume with personalized AI-powered suggestions.</p>
+        </div>
+
+        <div class="card">
+            <h2>Optimize Your Resume</h2>
+
+            <form method="POST" action="/optimize">
+
+                <label for="job_title">Target Job Role</label>
+                <input
+                    type="text"
+                    id="job_title"
+                    name="job_title"
+                    placeholder="Example: Python Developer"
+                    value="{{ job_title or '' }}"
+                    required
+                >
+
+                <label for="resume_text">Paste Your Resume</label>
+                <textarea
+                    id="resume_text"
+                    name="resume_text"
+                    placeholder="Paste your existing resume content here..."
+                    required
+                >{{ resume_text or '' }}</textarea>
+
+                <p class="note">
+                    Your resume will be processed by AI to suggest improvements.
+                </p>
+
+                <button type="submit">Optimize My Resume 🚀</button>
+            </form>
+        </div>
+
+        {% if optimized_content %}
+        <div class="card">
+            <h2>✨ Optimized Resume</h2>
+            <div class="result">{{ optimized_content }}</div>
+        </div>
+        {% endif %}
+
+        <a href="/" class="back">← Back to Home</a>
+
+    </div>
+</body>
+</html>
