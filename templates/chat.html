@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AI Career Assistant</title>
 
     <style>
@@ -142,7 +141,6 @@
 </nav>
 
 <div class="container">
-
     <div class="chat-box">
 
         <div class="chat-header">
@@ -161,7 +159,6 @@
             {% endif %}
 
             {% for msg in messages %}
-
                 {% if msg.sender == "user" %}
                     <div class="message user">
                         {{ msg.text }}
@@ -171,13 +168,11 @@
                         {{ msg.text }}
                     </div>
                 {% endif %}
-
             {% endfor %}
 
         </div>
 
         <form class="chat-form" action="/chat" method="POST">
-
             <input
                 type="text"
                 name="message"
@@ -185,9 +180,7 @@
                 required
                 autocomplete="off"
             >
-
             <button type="submit">Send</button>
-
         </form>
 
         <div class="clear">
@@ -197,7 +190,6 @@
         </div>
 
     </div>
-
 </div>
 
 <script>

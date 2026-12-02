@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Intelligence Report</title>
+    <title>NextHire AI | Resume Intelligence Report</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -189,7 +189,7 @@
 <body>
 
 <nav>
-    <h2>✨ AI Resume Pro</h2>
+    <h2>✨ NextHire AI</h2>
     <a href="/">← Home</a>
 </nav>
 
@@ -200,63 +200,42 @@
 
 <div class="container">
 
-    <!-- AI Analysis -->
     <div class="card ai-card">
-
         <span class="ai-label">✦ POWERED BY GEMINI AI</span>
-
         <h2>🤖 AI Resume Analysis</h2>
 
         {% if ai_analysis %}
-
             <div class="ai-analysis">{{ ai_analysis }}</div>
-
         {% else %}
-
             <p class="empty">
                 AI analysis is currently unavailable.
                 Please try analysing your resume again.
             </p>
-
         {% endif %}
-
     </div>
 
-    <!-- Detected Skills -->
     <div class="card">
-
         <h2>💡 Detected Technical Skills</h2>
 
         {% if found_skills %}
-
             <div class="skills">
                 {% for skill in found_skills %}
                     <span class="skill">{{ skill }}</span>
                 {% endfor %}
             </div>
-
         {% else %}
-
             <p class="empty">
                 No matching skills were detected from our current skill list.
             </p>
-
         {% endif %}
-
     </div>
 
-    <!-- Extracted Resume -->
     <div class="card">
-
         <h2>📄 Extracted Resume Content</h2>
-
         <div class="resume-text">{{ resume_text }}</div>
-
     </div>
 
-    <!-- Navigation -->
     <div class="card">
-
         <h2>🚀 What's Next?</h2>
 
         <p class="empty">
@@ -264,24 +243,15 @@
             strengthen your technical profile and prepare for job opportunities.
         </p>
 
-        <a href="/analyze" class="button">
-            Analyse Another Resume
-        </a>
-
-        <a href="/build" class="button secondary">
-            Build My Resume
-        </a>
-
-        <a href="/chat" class="button">
-            Ask AI Career Assistant
-        </a>
-
+        <a href="/analyze" class="button">Analyse Another Resume</a>
+        <a href="/build" class="button secondary">Build My Resume</a>
+        <a href="/chat" class="button">Ask AI Career Assistant</a>
     </div>
 
 </div>
 
 <footer>
-    © 2026 AI Resume Builder & Analyser | College Mini Project
+    © 2026 NextHire AI | AI-Powered Resume Intelligence & Career Development
 </footer>
 
 </body>

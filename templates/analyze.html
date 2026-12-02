@@ -3,17 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AI Resume Analyser</title>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', Arial, sans-serif;
@@ -30,10 +24,7 @@
             box-shadow: 0 3px 15px rgba(0,0,0,0.05);
         }
 
-        nav h2 {
-            color: #6546dc;
-            font-size: 21px;
-        }
+        nav h2 { color: #6546dc; font-size: 21px; }
 
         nav a {
             text-decoration: none;
@@ -48,15 +39,8 @@
             padding: 65px 20px;
         }
 
-        .hero h1 {
-            font-size: 36px;
-            margin-bottom: 15px;
-        }
-
-        .hero p {
-            color: #e7e3ff;
-            line-height: 1.7;
-        }
+        .hero h1 { font-size: 36px; margin-bottom: 15px; }
+        .hero p { color: #e7e3ff; line-height: 1.7; }
 
         .container {
             max-width: 720px;
@@ -94,15 +78,8 @@
             background: #f4f0ff;
         }
 
-        .upload-icon {
-            font-size: 55px;
-            margin-bottom: 15px;
-        }
-
-        .upload-box h3 {
-            margin-bottom: 10px;
-            color: #333;
-        }
+        .upload-icon { font-size: 55px; margin-bottom: 15px; }
+        .upload-box h3 { margin-bottom: 10px; color: #333; }
 
         .upload-box p {
             color: #888;
@@ -160,24 +137,14 @@
         }
 
         @media(max-width: 600px) {
-            nav {
-                padding: 18px;
-            }
-
-            .container {
-                margin: 20px 12px;
-                padding: 22px;
-            }
-
-            .hero h1 {
-                font-size: 27px;
-            }
+            nav { padding: 18px; }
+            .container { margin: 20px 12px; padding: 22px; }
+            .hero h1 { font-size: 27px; }
         }
     </style>
 </head>
 
 <body>
-
 <nav>
     <h2>✨ AI Resume Pro</h2>
     <a href="/">← Back to Home</a>
@@ -189,7 +156,6 @@
 </section>
 
 <div class="container">
-
     <h2>📊 Analyse Your Resume</h2>
 
     <p class="description">
@@ -198,15 +164,10 @@
         selected technical skills.
     </p>
 
-    <form action="/analyze" method="POST"
-          enctype="multipart/form-data">
-
+    <form action="/analyze" method="POST" enctype="multipart/form-data">
         <div class="upload-box">
-
             <div class="upload-icon">📄</div>
-
             <h3>Upload Your Resume</h3>
-
             <p>Choose a PDF file from your device</p>
 
             <input
@@ -217,28 +178,20 @@
                 required
             >
 
-            <div class="file-name" id="fileName">
-                No file selected
-            </div>
-
+            <div class="file-name" id="fileName">No file selected</div>
         </div>
 
         <button type="submit" class="submit-btn">
             Analyse My Resume →
         </button>
-
     </form>
 
     <div class="info">
         <strong>💡 Tips:</strong>
-        <br>
-        • Upload a readable PDF resume.
-        <br>
-        • Make sure your resume contains your skills and education.
-        <br>
-        • Review the analysis results to identify improvements.
+        <br>• Upload a readable PDF resume.
+        <br>• Make sure your resume contains your skills and education.
+        <br>• Review the analysis results to identify improvements.
     </div>
-
 </div>
 
 <footer>
@@ -248,11 +201,9 @@
 <script>
     document.getElementById("resume").addEventListener("change", function() {
         const file = this.files[0];
-
         document.getElementById("fileName").textContent =
             file ? "Selected: " + file.name : "No file selected";
     });
 </script>
-
 </body>
 </html>

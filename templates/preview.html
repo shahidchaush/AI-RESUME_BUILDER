@@ -1,60 +1,211 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Professional Resume</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ name }} - Professional CV</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #e9edf3;
-            padding: 30px;
+            font-family: 'Inter', Arial, sans-serif;
+            background: #EAF3FF;
+            color: #24364B;
+            margin: 0;
+            padding: 30px 15px;
         }
 
         .resume {
-            max-width: 800px;
+            max-width: 850px;
+            min-height: 950px;
             margin: auto;
             background: white;
-            padding: 40px;
-            box-shadow: 0 0 10px #bbb;
+            padding: 45px;
+            box-shadow: 0 8px 30px rgba(18,59,114,0.12);
         }
 
-        header {
-            background: #243b64;
+        .profile-photo {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            margin-bottom: 12px;
+        }
+
+        .resume-header {
+            background: #123B72;
             color: white;
-            padding: 25px;
+            padding: 30px;
             text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
         }
 
-        h2 {
-            color: #243b64;
-            border-bottom: 2px solid #243b64;
-            padding-bottom: 6px;
+        .resume-header h1 {
+            margin: 8px 0;
+            font-size: 30px;
         }
 
-        p {
-            line-height: 1.6;
+        .contact {
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .resume h2 {
+            color: #123B72;
+            font-size: 17px;
+            border-bottom: 2px solid #4C8C82;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        .resume p {
+            line-height: 1.7;
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 18px;
         }
 
         .download {
             display: block;
-            margin: 20px auto;
-            padding: 12px 25px;
-            background: #2457a7;
-            color: white;
+            margin: 25px auto;
+            padding: 14px 28px;
             border: none;
+            border-radius: 9px;
+            background: #123B72;
+            color: white;
+            font-weight: 700;
             cursor: pointer;
-            border-radius: 5px;
+        }
+
+        .download:hover {
+            background: #4C8C82;
+        }
+
+        .professional .resume-header {
+            background: #123B72;
+        }
+
+        .modern {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 25px;
+            padding: 0;
+        }
+
+        .modern .sidebar {
+            background: #123B72;
+            color: white;
+            padding: 35px 25px;
+        }
+
+        .modern .sidebar h2 {
+            color: #DDF8EF;
+            border-color: #4C8C82;
+        }
+
+        .modern .sidebar p {
+            color: white;
+        }
+
+        .modern .main-content {
+            padding: 35px 25px 35px 0;
+        }
+
+        .modern .resume-header {
+            background: transparent;
+            color: #123B72;
+            text-align: left;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .modern .resume-header .profile-photo {
+            border: 4px solid #4C8C82;
+        }
+
+        .minimal .resume-header {
+            background: white;
+            color: #222;
+            border-radius: 0;
+            border-bottom: 3px solid #222;
+            text-align: left;
+            padding: 20px 0;
+        }
+
+        .minimal .profile-photo {
+            border-radius: 8px;
+            border-color: #ddd;
+        }
+
+        .minimal .resume h2 {
+            color: #222;
+            border-bottom: 1px solid #999;
+        }
+
+        .creative {
+            border-top: 12px solid #4C8C82;
+            border-radius: 12px;
+        }
+
+        .creative .resume-header {
+            background: #DDF8EF;
+            color: #123B72;
+            border-radius: 20px;
+        }
+
+        .creative .profile-photo {
+            border: 5px solid #4C8C82;
+        }
+
+        .creative .resume h2 {
+            color: #4C8C82;
+            border-color: #DDF8EF;
+        }
+
+        @media(max-width: 650px) {
+            .resume {
+                padding: 22px;
+            }
+
+            .modern {
+                display: block;
+            }
+
+            .modern .main-content {
+                padding: 25px;
+            }
         }
 
         @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
             body {
                 background: white;
                 padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
 
             .resume {
                 box-shadow: none;
+                margin: 0;
+                max-width: none;
             }
 
             .download {
@@ -66,37 +217,109 @@
 
 <body>
 
-<div class="resume">
+{% if selected_template == "modern" %}
 
-    <header>
-        <h1>{{ name }}</h1>
-        <p>{{ email }} | {{ phone }}</p>
-    </header>
+<div class="resume modern">
 
-    <h2>CAREER OBJECTIVE</h2>
-    <p>{{ objective }}</p>
+    <aside class="sidebar">
 
-    <h2>EDUCATION</h2>
-    <p>{{ education }}</p>
-    <p>{{ college }}</p>
-    <p>{{ graduation }}</p>
+        {% if photo_url %}
+        <img src="{{ photo_url }}" class="profile-photo" alt="Profile Photo">
+        {% endif %}
 
-    <h2>SKILLS</h2>
-    <p>{{ skills }}</p>
+        <h2>CONTACT</h2>
+        <p>{{ email }}</p>
+        <p>{{ phone }}</p>
 
-    <h2>WORK EXPERIENCE</h2>
-    <p>{{ experience }}</p>
+        <h2>SKILLS</h2>
+        <p>{{ skills }}</p>
 
-    <h2>PROJECTS</h2>
-    <p>{{ projects }}</p>
+        <h2>EDUCATION</h2>
+        <p>{{ education }}</p>
+        <p>{{ college }}</p>
+        <p>{{ graduation }}</p>
 
-    <h2>CERTIFICATIONS</h2>
-    <p>{{ certifications }}</p>
+        <h2>CERTIFICATIONS</h2>
+        <p>{{ certifications }}</p>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="resume-header">
+            <h1>{{ name }}</h1>
+            <p>Professional Resume</p>
+        </header>
+
+        <h2>CAREER OBJECTIVE</h2>
+        <p>{{ objective }}</p>
+
+        <h2>WORK EXPERIENCE</h2>
+        <p>{{ experience }}</p>
+
+        <h2>PROJECTS</h2>
+        <p>{{ projects }}</p>
+
+    </main>
 
 </div>
 
+{% else %}
+
+<div class="resume {{ selected_template or 'professional' }}">
+
+    <header class="resume-header">
+
+        {% if photo_url %}
+        <img src="{{ photo_url }}" class="profile-photo" alt="Profile Photo">
+        {% endif %}
+
+        <h1>{{ name }}</h1>
+
+        <p class="contact">
+            {{ email }} | {{ phone }}
+        </p>
+
+    </header>
+
+    <div class="section">
+        <h2>CAREER OBJECTIVE</h2>
+        <p>{{ objective }}</p>
+    </div>
+
+    <div class="section">
+        <h2>EDUCATION</h2>
+        <p>{{ education }}</p>
+        <p>{{ college }}</p>
+        <p>{{ graduation }}</p>
+    </div>
+
+    <div class="section">
+        <h2>SKILLS</h2>
+        <p>{{ skills }}</p>
+    </div>
+
+    <div class="section">
+        <h2>WORK EXPERIENCE</h2>
+        <p>{{ experience }}</p>
+    </div>
+
+    <div class="section">
+        <h2>PROJECTS</h2>
+        <p>{{ projects }}</p>
+    </div>
+
+    <div class="section">
+        <h2>CERTIFICATIONS</h2>
+        <p>{{ certifications }}</p>
+    </div>
+
+</div>
+
+{% endif %}
+
 <button class="download" onclick="window.print()">
-    Download Resume as PDF
+    Download CV as PDF ↓
 </button>
 
 </body>
