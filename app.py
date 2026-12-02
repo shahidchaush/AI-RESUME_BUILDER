@@ -1,12 +1,19 @@
 import os
+<<<<<<< HEAD
 import uuid
+=======
+>>>>>>> nexthire-safety
 from flask import Flask, render_template, request, session
 from PyPDF2 import PdfReader
 from io import BytesIO
 from dotenv import load_dotenv
 from google import genai
+<<<<<<< HEAD
 from google.genai import types    
 
+=======
+from google.genai import types
+>>>>>>> nexthire-safety
 
 load_dotenv()
 
@@ -125,6 +132,7 @@ def build():
         projects = request.form.get("projects", "")
         certifications = request.form.get("certifications", "")
 
+<<<<<<< HEAD
         # Selected CV template
         selected_template = request.form.get(
             "template", "professional"
@@ -172,6 +180,8 @@ def build():
         photo_url = "/static/uploads/" + photo_filename
 
         # Generate resume preview
+=======
+>>>>>>> nexthire-safety
         return render_template(
             "preview.html",
             name=name,
@@ -184,9 +194,13 @@ def build():
             skills=skills,
             experience=experience,
             projects=projects,
+<<<<<<< HEAD
             certifications=certifications,
             photo_url=photo_url,
             selected_template=selected_template
+=======
+            certifications=certifications
+>>>>>>> nexthire-safety
         )
 
     return render_template("build.html") 

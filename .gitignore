@@ -7,4 +7,9 @@
 __pycache__/
 *.pyc
 venv/
+<<<<<<< HEAD
 .venv/
+=======
+.venv/
+static/uploads/
+>>>>>>> nexthire-safety
