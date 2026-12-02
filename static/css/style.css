@@ -1,0 +1,79 @@
+/* NextHire AI - Premium Design System */
+
+:root {
+    --primary: #123B72;
+    --primary-light: #245A9B;
+    --mint: #4C8C82;
+    --mint-light: #E1F3ED;
+    --background: #EAF3FF;
+    --white: #FFFFFF;
+    --text: #183653;
+    --muted: #718096;
+    --border: #DCE7F2;
+    --shadow: 0 8px 25px rgba(18, 59, 114, 0.08);
+}
+
+/* Reusable NextHire components */
+
+.nh-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+}
+
+.nh-button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.nh-button:hover {
+    background: var(--mint);
+    transform: translateY(-2px);
+}
+
+.nh-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.nh-input:focus {
+    border-color: var(--mint);
+    box-shadow: 0 0 0 3px var(--mint-light);
+}
+
+.nh-heading {
+    color: var(--primary);
+    font-weight: 800;
+}
+
+.nh-section {
+    background: var(--background);
+    padding: 30px;
+    border-radius: 16px;
+}
+
+.nh-muted {
+    color: var(--muted);
+}
+
+.nh-badge {
+    display: inline-block;
+    background: var(--mint-light);
+    color: var(--mint);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}

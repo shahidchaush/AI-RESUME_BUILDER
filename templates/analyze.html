@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyser</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: #f3f4ff;
+            color: #252344;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        nav h2 {
+            color: #6546dc;
+            font-size: 21px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #342078, #7252e8, #288de0);
+            text-align: center;
+            color: white;
+            padding: 65px 20px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #e7e3ff;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(44,35,100,0.09);
+        }
+
+        .container h2 {
+            color: #6045d8;
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .description {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .upload-box {
+            border: 2px dashed #a99ae9;
+            border-radius: 16px;
+            padding: 45px 20px;
+            text-align: center;
+            background: #faf9ff;
+            transition: 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #6045d8;
+            background: #f4f0ff;
+        }
+
+        .upload-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .upload-box h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .upload-box p {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            font-size: 13px;
+            margin: 10px auto;
+        }
+
+        .file-name {
+            color: #6045d8;
+            font-size: 13px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            background: linear-gradient(100deg, #6244d8, #3289e8);
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(98,68,216,0.3);
+        }
+
+        .info {
+            margin-top: 25px;
+            background: #f4f7ff;
+            padding: 18px;
+            border-radius: 12px;
+            color: #555;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #888;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            nav {
+                padding: 18px;
+            }
+
+            .container {
+                margin: 20px 12px;
+                padding: 22px;
+            }
+
+            .hero h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>✨ AI Resume Pro</h2>
+    <a href="/">← Back to Home</a>
+</nav>
+
+<section class="hero">
+    <h1>AI Resume Analyser</h1>
+    <p>Discover your resume's strengths and find opportunities to improve.</p>
+</section>
+
+<div class="container">
+
+    <h2>📊 Analyse Your Resume</h2>
+
+    <p class="description">
+        Upload your resume in PDF format.
+        Our analyser will extract the text and identify
+        selected technical skills.
+    </p>
+
+    <form action="/analyze" method="POST"
+          enctype="multipart/form-data">
+
+        <div class="upload-box">
+
+            <div class="upload-icon">📄</div>
+
+            <h3>Upload Your Resume</h3>
+
+            <p>Choose a PDF file from your device</p>
+
+            <input
+                type="file"
+                name="resume"
+                id="resume"
+                accept=".pdf,application/pdf"
+                required
+            >
+
+            <div class="file-name" id="fileName">
+                No file selected
+            </div>
+
+        </div>
+
+        <button type="submit" class="submit-btn">
+            Analyse My Resume →
+        </button>
+
+    </form>
+
+    <div class="info">
+        <strong>💡 Tips:</strong>
+        <br>
+        • Upload a readable PDF resume.
+        <br>
+        • Make sure your resume contains your skills and education.
+        <br>
+        • Review the analysis results to identify improvements.
+    </div>
+
+</div>
+
+<footer>
+    © 2026 AI Resume Builder & Analyser | College Mini Project
+</footer>
+
+<script>
+    document.getElementById("resume").addEventListener("change", function() {
+        const file = this.files[0];
+
+        document.getElementById("fileName").textContent =
+            file ? "Selected: " + file.name : "No file selected";
+    });
+</script>
+
+</body>
+</html>
