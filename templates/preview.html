@@ -94,20 +94,14 @@
             background: #4C8C82;
         }
 
-<<<<<<< HEAD
         /* Template 1: Professional Blue */
 
-=======
->>>>>>> nexthire-safety
         .professional .resume-header {
             background: #123B72;
         }
 
-<<<<<<< HEAD
         /* Template 2: Modern Two Column */
 
-=======
->>>>>>> nexthire-safety
         .modern {
             display: grid;
             grid-template-columns: 260px 1fr;
@@ -146,11 +140,8 @@
             border: 4px solid #4C8C82;
         }
 
-<<<<<<< HEAD
         /* Template 3: Minimal Classic */
 
-=======
->>>>>>> nexthire-safety
         .minimal .resume-header {
             background: white;
             color: #222;
@@ -170,11 +161,8 @@
             border-bottom: 1px solid #999;
         }
 
-<<<<<<< HEAD
         /* Template 4: Creative Mint */
 
-=======
->>>>>>> nexthire-safety
         .creative {
             border-top: 12px solid #4C8C82;
             border-radius: 12px;
@@ -243,13 +231,7 @@
 
     <aside class="sidebar">
 
-<<<<<<< HEAD
         <img src="{{ photo_url }}" class="profile-photo" alt="Profile Photo">
-=======
-        {% if photo_url %}
-        <img src="{{ photo_url }}" class="profile-photo" alt="Profile Photo">
-        {% endif %}
->>>>>>> nexthire-safety
 
         <h2>CONTACT</h2>
         <p>{{ email }}</p>
@@ -290,21 +272,11 @@
 
 {% else %}
 
-<<<<<<< HEAD
 <div class="resume {{ selected_template }}">
 
     <header class="resume-header">
 
         <img src="{{ photo_url }}" class="profile-photo" alt="Profile Photo">
-=======
-<div class="resume {{ selected_template or 'professional' }}">
-
-    <header class="resume-header">
-
-        {% if photo_url %}
-        <img src="{{ photo_url }}" class="profile-photo" alt="Profile Photo">
-        {% endif %}
->>>>>>> nexthire-safety
 
         <h1>{{ name }}</h1>
 
