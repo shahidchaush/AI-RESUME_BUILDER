@@ -1,14 +1,24 @@
 import os
 import uuid
-from flask import Flask, render_template, request, session
-from PyPDF2 import PdfReader
+import time
+import logging
 from io import BytesIO
+
+from flask import Flask, render_template, request, session
+from werkzeug.utils import secure_filename
+from PyPDF2 import PdfReader
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types 
+from google.genai import types
 
+
+# --------------------------------------------------
+# CONFIGURATION
+# --------------------------------------------------
 
 load_dotenv()
+
+logging.basicConfig(level=logging.INFO)
 
 app = Flask(__name__)
 
@@ -17,96 +27,256 @@ app.secret_key = os.getenv(
     "change-this-before-deployment"
 )
 
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+# KEEPING YOUR EXISTING MODEL
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
+MAX_RESUME_CHARS = 10000
 
-# Initialize Gemini AI
+
+# --------------------------------------------------
+# GEMINI AI CAREER ASSISTANT
+# --------------------------------------------------
+
 def get_career_response(message, previous_messages=None):
 
     if not GEMINI_API_KEY:
-        return "AI service is not configured. Please check the API key."
+        return "AI service is not configured. Please check your API key."
 
-    try:
-        client = genai.Client(api_key=GEMINI_API_KEY)
+    contents = []
 
-        contents = []
+    for item in (previous_messages or [])[-10:]:
 
-        # Include previous conversation for context
-        for item in (previous_messages or [])[-10:]:
-            role = "user" if item["sender"] == "user" else "model"
+        role = "user" if item["sender"] == "user" else "model"
 
-            contents.append({
-                "role": role,
-                "parts": [{"text": item["text"]}]
-            })
-
-        # Add current question
         contents.append({
-            "role": "user",
-            "parts": [{"text": message}]
+            "role": role,
+            "parts": [{"text": item["text"]}]
         })
 
-        response = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction="""
-                You are AI Career Assistant, a professional,
-                friendly and knowledgeable career mentor.
+    contents.append({
+        "role": "user",
+        "parts": [{"text": message}]
+    })
 
-                Your responsibilities include:
+    for attempt in range(3):
 
-                1. Resume and CV improvement.
-                2. ATS resume optimization.
-                3. Interview preparation.
-                4. Job application guidance.
-                5. Programming and technical skills.
-                6. Career planning and roadmaps.
-                7. Internship and placement preparation.
-                8. College projects and portfolio development.
+        client = None
 
-                Give natural, detailed and useful answers.
+        try:
 
-                Avoid repeating previous answers.
-                Understand the conversation context.
-                Give practical examples when useful.
-                Use numbered steps for instructions.
-                Ask relevant follow-up questions when needed.
-
-                Adapt your answers to the user's experience level.
-                Be encouraging but professional.
-
-                If a question is unrelated to careers,
-                politely explain your main area of expertise.
-                Never invent job openings or company information.
-                """,
-                temperature=0.8,
-                max_output_tokens=800
+            logging.info(
+                "Gemini request attempt %s using %s",
+                attempt + 1,
+                GEMINI_MODEL
             )
+
+            client = genai.Client(
+                api_key=GEMINI_API_KEY
+            )
+
+            response = client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction="""
+                    You are AI Career Assistant, a professional,
+                    friendly and knowledgeable career mentor.
+
+                    Your responsibilities include:
+
+                    1. Resume and CV improvement.
+                    2. ATS resume optimization.
+                    3. Interview preparation.
+                    4. Job application guidance.
+                    5. Programming and technical skills.
+                    6. Career planning and roadmaps.
+                    7. Internship and placement preparation.
+                    8. College projects and portfolio development.
+
+                    Give practical, detailed and useful answers.
+                    Avoid repeating previous answers.
+                    Understand conversation context.
+                    Use numbered steps for instructions.
+                    Never invent qualifications or job openings.
+                    """,
+                    temperature=0.8,
+                    max_output_tokens=800
+                )
+            )
+
+            answer = response.text or ""
+
+            if answer.strip():
+
+                logging.info("Gemini response generated successfully")
+
+                return answer.strip()
+
+            return "The AI could not generate a response. Please try again."
+
+        except Exception as e:
+
+            error_message = str(e).lower()
+
+            temporary_error = any(term in error_message for term in [
+                "503",
+                "unavailable",
+                "429",
+                "resource_exhausted",
+                "500",
+                "internal server error",
+                "high demand",
+                "overloaded",
+                "timeout"
+            ])
+
+            logging.exception(
+                "Gemini attempt %s failed",
+                attempt + 1
+            )
+
+            if temporary_error and attempt < 2:
+
+                wait_time = 2 ** (attempt + 1)
+
+                logging.info(
+                    "Temporary Gemini error. Retrying in %s seconds.",
+                    wait_time
+                )
+
+                time.sleep(wait_time)
+
+                continue
+
+            return (
+                "Gemini AI is temporarily unavailable. "
+                "Please try again shortly."
+            )
+
+        finally:
+
+            if client:
+
+                try:
+                    client.close()
+                except Exception:
+                    pass
+
+    return "Gemini AI is temporarily unavailable. Please try again."
+
+
+# --------------------------------------------------
+# COMMON PDF TEXT EXTRACTION
+# --------------------------------------------------
+
+def extract_resume_text(pdf_file):
+
+    if not pdf_file or not pdf_file.filename:
+        raise ValueError("Please select a PDF file.")
+
+    filename = secure_filename(pdf_file.filename)
+
+    if not filename.lower().endswith(".pdf"):
+        raise ValueError("Please upload a PDF file.")
+
+    pdf_bytes = pdf_file.read()
+
+    if not pdf_bytes:
+        raise ValueError("The uploaded PDF is empty.")
+
+    if not pdf_bytes.startswith(b"%PDF-"):
+        raise ValueError(
+            "Invalid PDF file. Please upload the original PDF."
         )
 
-        answer = response.text
+    try:
 
-        client.close()
+        logging.info("PDF received: %s", filename)
 
-        if answer:
-            return answer.strip()
+        reader = PdfReader(
+            BytesIO(pdf_bytes),
+            strict=False
+        )
 
-        return "I couldn't generate a response. Please try again."
+        if reader.is_encrypted:
+
+            result = reader.decrypt("")
+
+            if not result:
+                raise ValueError(
+                    "This PDF is password-protected. "
+                    "Please upload an unlocked PDF."
+                )
+
+        extracted_pages = []
+
+        logging.info(
+            "PDF contains %s pages",
+            len(reader.pages)
+        )
+
+        for page_number, page in enumerate(reader.pages):
+
+            try:
+
+                page_text = page.extract_text() or ""
+
+                if page_text.strip():
+                    extracted_pages.append(page_text)
+
+            except Exception:
+
+                logging.exception(
+                    "PDF page %s extraction failed",
+                    page_number + 1
+                )
+
+        resume_text = "\n\n".join(extracted_pages).strip()
+
+        if not resume_text:
+
+            raise ValueError(
+                "No readable text was found in this PDF. "
+                "It may be scanned or image-based. "
+                "Please upload a text-based PDF."
+            )
+
+        logging.info(
+            "PDF extraction successful: %s characters",
+            len(resume_text)
+        )
+
+        return resume_text[:MAX_RESUME_CHARS]
+
+    except ValueError:
+        raise
 
     except Exception as e:
-        print("Gemini Error:", str(e))
-        return (
-            "I'm having trouble connecting to the AI service. "
-            "Please try again in a moment."
+
+        logging.exception("PDF EXTRACTION ERROR")
+
+        raise ValueError(
+            "PDF processing failed: " + str(e)[:300]
         )
 
+
+# --------------------------------------------------
+# HOME
+# --------------------------------------------------
 
 @app.route("/")
 def home():
+
     return render_template("index.html")
 
+
+# --------------------------------------------------
+# RESUME BUILDER
+# --------------------------------------------------
 
 @app.route("/build", methods=["GET", "POST"])
 def build():
@@ -125,53 +295,60 @@ def build():
         projects = request.form.get("projects", "")
         certifications = request.form.get("certifications", "")
 
-        # Selected CV template
         selected_template = request.form.get(
-            "template", "professional"
+            "template",
+            "professional"
         )
 
         allowed_templates = [
-            "professional", "modern", "minimal", "creative"
+            "professional",
+            "modern",
+            "minimal",
+            "creative"
         ]
 
         if selected_template not in allowed_templates:
-            return "Invalid template selected."
+            return "Invalid template selected.", 400
 
-        # Profile photo upload
         photo = request.files.get("photo")
 
         if not photo or not photo.filename:
-            return "Please upload your profile photo."
+            return "Please upload your profile photo.", 400
 
-        allowed_extensions = {"jpg", "jpeg", "png", "webp"}
+        allowed_extensions = {
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+        }
 
         if "." not in photo.filename:
-            return "Invalid photo filename."
+            return "Invalid photo filename.", 400
 
         extension = photo.filename.rsplit(".", 1)[-1].lower()
 
         if extension not in allowed_extensions:
-            return "Please upload JPG, JPEG, PNG or WEBP."
+            return "Please upload JPG, JPEG, PNG or WEBP.", 400
 
-        # Create upload folder
         upload_folder = os.path.join(
-            app.root_path, "static", "uploads"
+            app.root_path,
+            "static",
+            "uploads"
         )
 
         os.makedirs(upload_folder, exist_ok=True)
 
-        # Generate unique photo filename
         photo_filename = str(uuid.uuid4()) + "." + extension
 
         photo_path = os.path.join(
-            upload_folder, photo_filename
+            upload_folder,
+            photo_filename
         )
 
         photo.save(photo_path)
 
         photo_url = "/static/uploads/" + photo_filename
 
-        # Generate resume preview
         return render_template(
             "preview.html",
             name=name,
@@ -189,34 +366,42 @@ def build():
             selected_template=selected_template
         )
 
-    return render_template("build.html") 
+    return render_template("build.html")
+
+
+# --------------------------------------------------
+# RESUME ANALYSER
+# --------------------------------------------------
 
 @app.route("/analyze", methods=["GET", "POST"])
 def analyze():
 
     if request.method == "POST":
 
+        logging.info("========== ANALYSIS STARTED ==========")
+
         resume = request.files.get("resume")
 
-        if not resume or not resume.filename:
-            return "Please select a resume."
-
-        if not resume.filename.lower().endswith(".pdf"):
-            return "Please upload a PDF file."
-
         try:
-            pdf_file = BytesIO(resume.read())
-            reader = PdfReader(pdf_file)
 
-            resume_text = ""
+            logging.info("STEP 1: Checking uploaded PDF")
 
-            for page in reader.pages:
-                resume_text += page.extract_text() or ""
+            if not resume or not resume.filename:
+                raise ValueError("Please select a PDF file.")
 
-            if not resume_text.strip():
-                return "No readable text found in this PDF."
+            logging.info(
+                "Uploaded filename: %s",
+                resume.filename
+            )
 
-            # Detect technical skills
+            logging.info("STEP 2: Extracting PDF text")
+
+            resume_text = extract_resume_text(resume)
+
+            logging.info("STEP 3: PDF extraction successful")
+
+            # SKILL DETECTION
+
             skills = [
                 "PYTHON", "JAVA", "C", "C++",
                 "HTML", "CSS", "JAVASCRIPT",
@@ -228,11 +413,20 @@ def analyze():
 
             found_skills = []
 
+            resume_lower = resume_text.lower()
+
             for skill in skills:
-                if skill.lower() in resume_text.lower():
+
+                if skill.lower() in resume_lower:
                     found_skills.append(skill)
 
-            # Generate AI resume feedback
+            logging.info(
+                "STEP 4: Detected skills: %s",
+                found_skills
+            )
+
+            # AI ANALYSIS
+
             prompt = f"""
             Act as an expert resume analyst and career mentor.
 
@@ -253,10 +447,14 @@ def analyze():
             Adapt suggestions to the candidate's experience.
 
             Resume:
-            {resume_text[:10000]}
+            {resume_text}
             """
 
+            logging.info("STEP 5: Requesting Gemini analysis")
+
             ai_analysis = get_career_response(prompt)
+
+            logging.info("STEP 6: Preparing result page")
 
             return render_template(
                 "result.html",
@@ -265,13 +463,31 @@ def analyze():
                 ai_analysis=ai_analysis
             )
 
+        except ValueError as e:
+
+            logging.exception("RESUME VALIDATION ERROR")
+
+            return str(e), 400
+
         except Exception as e:
-            print("Resume Analysis Error:", str(e))
-            return "Unable to analyse this PDF. Please try another file."
+
+            logging.exception("RESUME ANALYSIS ERROR")
+
+            return (
+                "Resume analysis failed: " + str(e)[:300]
+            ), 500
+
+        finally:
+
+            logging.info("========== ANALYSIS FINISHED ==========")
 
     return render_template("analyze.html")
 
-# AI Career Assistant
+
+# --------------------------------------------------
+# AI CAREER ASSISTANT
+# --------------------------------------------------
+
 @app.route("/chat", methods=["GET", "POST"])
 def chat():
 
@@ -281,7 +497,8 @@ def chat():
     if request.method == "POST":
 
         user_message = request.form.get(
-            "message", ""
+            "message",
+            ""
         ).strip()
 
         if user_message:
@@ -308,8 +525,8 @@ def chat():
                 "text": bot_reply
             })
 
-            # Keep recent conversation
             session["messages"] = messages[-12:]
+
             session.modified = True
 
     return render_template(
@@ -317,6 +534,10 @@ def chat():
         messages=session.get("messages", [])
     )
 
+
+# --------------------------------------------------
+# CLEAR CHAT
+# --------------------------------------------------
 
 @app.route("/clear_chat", methods=["POST"])
 def clear_chat():
@@ -327,17 +548,57 @@ def clear_chat():
         "chat.html",
         messages=[]
     )
+
+
+# --------------------------------------------------
+# RESUME OPTIMIZER
+# --------------------------------------------------
+
 @app.route("/optimize", methods=["GET", "POST"])
 def optimize():
+
     if request.method == "POST":
-        resume_text = request.form.get("resume_text", "").strip()
-        job_title = request.form.get("job_title", "").strip()
 
-        if not resume_text or not job_title:
-            return "Please enter your resume and target job role."
+        resume_text = request.form.get(
+            "resume_text",
+            ""
+        ).strip()
 
-        if len(resume_text) > 10000:
-            return "Please keep your resume under 10,000 characters."
+        job_title = request.form.get(
+            "job_title",
+            ""
+        ).strip()
+
+        resume_file = request.files.get("resume")
+
+        if not job_title:
+            return "Please enter your target job role.", 400
+
+        if resume_file and resume_file.filename:
+
+            try:
+
+                resume_text = extract_resume_text(resume_file)
+
+            except ValueError as e:
+
+                logging.exception("OPTIMIZER PDF ERROR")
+
+                return str(e), 400
+
+        if not resume_text:
+
+            return (
+                "Please upload a PDF resume or paste your resume text.",
+                400
+            )
+
+        if len(resume_text) > MAX_RESUME_CHARS:
+
+            return (
+                "Please keep your resume under 10,000 characters.",
+                400
+            )
 
         prompt = f"""
         Act as a professional resume optimization expert.
@@ -347,6 +608,7 @@ def optimize():
         Improve the following resume for this target role.
 
         Requirements:
+
         1. Create a professional and clear resume.
         2. Improve grammar and sentence structure.
         3. Strengthen bullet points using action verbs.
@@ -354,7 +616,8 @@ def optimize():
         5. Improve ATS compatibility.
         6. Preserve the candidate's real qualifications and experience.
         7. Never invent skills, achievements, education or work experience.
-        8. Mark any missing information as a suggestion instead of making it up.
+        8. Mark missing information as a suggestion.
+        9. Clearly separate suggested improvements from verified details.
 
         Resume:
         {resume_text}
@@ -369,7 +632,48 @@ def optimize():
             job_title=job_title
         )
 
-    return render_template("optimizer.html")
+    return render_template(
+        "optimizer.html",
+        optimized_content=None,
+        resume_text="",
+        job_title=""
+    )
+
+
+# --------------------------------------------------
+# FILE SIZE ERROR
+# --------------------------------------------------
+
+@app.errorhandler(413)
+def file_too_large(error):
+
+    return (
+        "Your file is too large. Please upload a PDF smaller than 10 MB.",
+        413
+    )
+
+
+# --------------------------------------------------
+# APPLICATION ERROR
+# --------------------------------------------------
+
+@app.errorhandler(500)
+def internal_server_error(error):
+
+    logging.error(
+        "FLASK INTERNAL SERVER ERROR: %s",
+        error
+    )
+
+    return "Internal server error. Check the VS Code terminal.", 500
+
+
+# --------------------------------------------------
+# RUN APPLICATION
+# --------------------------------------------------
 
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(
+        debug=True
+    )

@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Optimizer</title>
+
+    <title>NextHire AI | Resume Optimizer</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -75,6 +76,26 @@
             line-height: 1.6;
         }
 
+        .upload-box {
+            border: 2px dashed #AFC8E5;
+            border-radius: 12px;
+            padding: 22px;
+            background: #F7FAFF;
+        }
+
+        .upload-box p {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 9px;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 22px 0;
+            color: #718096;
+            font-weight: 700;
+        }
+
         button {
             width: 100%;
             margin-top: 22px;
@@ -86,6 +107,7 @@
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
+            transition: 0.3s;
         }
 
         button:hover {
@@ -111,24 +133,51 @@
             font-size: 13px;
             color: #718096;
             margin-top: 10px;
+            line-height: 1.7;
+        }
+
+        .file-name {
+            font-size: 13px;
+            color: #4C8C82;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
         }
     </style>
 </head>
 
 <body>
+
     <div class="container">
 
         <div class="header">
-            <h1>✨ AI Resume Optimizer</h1>
+            <h1>✨ NextHire AI Resume Optimizer</h1>
             <p>Improve your resume with personalized AI-powered suggestions.</p>
         </div>
 
         <div class="card">
+
             <h2>Optimize Your Resume</h2>
 
-            <form method="POST" action="/optimize">
+            <form method="POST"
+                  action="/optimize"
+                  enctype="multipart/form-data">
 
                 <label for="job_title">Target Job Role</label>
+
                 <input
                     type="text"
                     id="job_title"
@@ -138,31 +187,78 @@
                     required
                 >
 
+                <label for="resume">Upload Resume (PDF)</label>
+
+                <div class="upload-box">
+
+                    <input
+                        type="file"
+                        id="resume"
+                        name="resume"
+                        accept=".pdf,application/pdf"
+                    >
+
+                    <div class="file-name" id="fileName">
+                        No PDF selected
+                    </div>
+
+                    <p>
+                        Upload a text-based PDF resume.
+                        Maximum file size: 10 MB.
+                    </p>
+
+                </div>
+
+                <div class="divider">OR</div>
+
                 <label for="resume_text">Paste Your Resume</label>
+
                 <textarea
                     id="resume_text"
                     name="resume_text"
+                    maxlength="10000"
                     placeholder="Paste your existing resume content here..."
-                    required
                 >{{ resume_text or '' }}</textarea>
 
                 <p class="note">
-                    Your resume will be processed by AI to suggest improvements.
+                    You can upload a PDF or paste your resume text.
+                    You do not need to do both.
                 </p>
 
-                <button type="submit">Optimize My Resume 🚀</button>
+                <button type="submit">
+                    Optimize My Resume 🚀
+                </button>
+
             </form>
+
         </div>
 
         {% if optimized_content %}
+
         <div class="card">
+
             <h2>✨ Optimized Resume</h2>
+
             <div class="result">{{ optimized_content }}</div>
+
         </div>
+
         {% endif %}
 
         <a href="/" class="back">← Back to Home</a>
 
     </div>
+
+    <script>
+        document.getElementById("resume").addEventListener("change", function() {
+
+            const file = this.files[0];
+
+            document.getElementById("fileName").textContent =
+                file ? "Selected: " + file.name : "No PDF selected";
+
+        });
+    </script>
+
 </body>
 </html>
